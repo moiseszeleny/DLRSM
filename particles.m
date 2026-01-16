@@ -1,9 +1,64 @@
+(* ==================================================================================
+   DLRSM PARTICLE DEFINITIONS
+   ==================================================================================
+   
+   This file defines all physical particles in the DLRSM model after EWSB.
+   
+   PARTICLE DEFINITION STRUCTURE:
+   Each particle includes:
+   - Description: Human-readable name
+   - FeynArtsNr: Internal FeynArts numbering
+   - LaTeX: LaTeX symbol for Feynman diagrams
+   - Mass: Mass value (LesHouches = read from spectrum, number = fixed, Automatic = calculated)
+   - OutputName: Name in output files
+   - PDG: Particle Data Group identification number(s)
+   - ElectricCharge: Electric charge in units of e
+   - Width: Decay width (External = read from file, Automatic = calculated, number = fixed)
+   
+   PARTICLE CONTENT (EWSB basis):
+   
+   1. SCALARS (12 physical states):
+      - hh: 4 CP-even neutral Higgs (lightest is SM-like, others heavy)
+      - Ah: 4 CP-odd pseudoscalars (2 become Goldstone bosons)
+      - Hpm: 4 charged Higgs (2 become Goldstone bosons)
+   
+   2. GAUGE BOSONS (9 physical states):
+      - VP: Photon (massless)
+      - VZ: SM Z boson (~91 GeV)
+      - VZR: Heavy Z' boson (mass ~ gBL vR)
+      - VWLm: SM W± bosons (~80 GeV)
+      - VWRm: Heavy W'± bosons (mass ~ g2 vR)
+      - VG: Gluons (8 states)
+   
+   3. FERMIONS:
+      - Fu, Fd: Up and down quarks (3 generations)
+      - Fe: Charged leptons (3 generations)
+      - Fv: Neutrinos (9 states: 3 light + 3 heavy RH + 3 sterile)
+   
+   4. GHOSTS: Faddeev-Popov ghosts for gauge fixing
+   
+   EXTENSION NOTES:
+   - To add new scalar: Copy existing scalar definition with new PDG code
+   - To add new fermion generation: Extend generation count and PDG array
+   - To add vector-like fermions: Define new fermion entries with appropriate PDG
+   - PDG codes: Standard Model uses 1-25, use 26-50 for BSM bosons, 6000000+ for BSM fermions
+   ================================================================================== *)
 
 
 (* ###############            EWSB       ################# *) 
 
 ParticleDefinitions[EWSB] = { 
 
+(* ==================================================================================
+   NEUTRAL CP-ODD SCALARS (Pseudoscalars)
+   ==================================================================================
+   4 pseudoscalar states after EWSB (mixing of sigmaH20, sigmaL0, sigmaH10, sigmaR0)
+   - Ah[1], Ah[2]: Goldstone bosons eaten by VZ and VZR (massless, PDG = 0)
+   - Ah[3]: Physical pseudoscalar (PDG = 36)
+   - Ah[4]: Heavy pseudoscalar (PDG = 46)
+   
+   EXTENSION: For additional pseudoscalars, extend mass and PDG arrays
+   ================================================================================== *)
 
 {Ah,{ 
      Description -> "Pseudo-Scalar Higgs", 
@@ -14,6 +69,15 @@ ParticleDefinitions[EWSB] = {
      PDG -> {0, 0, 36, 46}, 
      ElectricCharge -> 0, 
      Width -> {0, 0, External, External}}}, 
+
+(* ==================================================================================
+   FERMIONS - QUARKS AND LEPTONS
+   ==================================================================================
+   Standard Model fermions with 3 generations
+   Masses are either fixed (for light fermions) or calculated (for top quark)
+   
+   EXTENSION: For 4th generation, add 4th mass value and PDG code
+   ================================================================================== *)
 
 {Fd,{ 
      Description -> "Down-Quarks", 
@@ -44,6 +108,19 @@ ParticleDefinitions[EWSB] = {
      PDG -> {2, 4, 6}, 
      ElectricCharge -> 2/3, 
      Width -> {0, 0, 1.51}}}, 
+
+(* ==================================================================================
+   NEUTRINOS - Extended sector with 9 mass eigenstates
+   ==================================================================================
+   Neutrino mass eigenstates after mixing of (νL, ν̄R, S1):
+   - Fv[1-3]: Light neutrinos (approximate SM neutrinos, masses from LesHouches)
+   - Fv[4-6]: Heavy right-handed neutrinos (mass ~ YR vR, PDG 6000012+)
+   - Fv[7-9]: Sterile fermions (mass ~ Mux, PDG 99197+)
+   
+   All masses and widths read externally from spectrum calculator.
+   
+   EXTENSION: For additional sterile states, extend arrays to dimension 12, 15, etc.
+   ================================================================================== *)
 
 {Fv,{ 
      Description -> "Neutrinos", 
@@ -146,6 +223,20 @@ ParticleDefinitions[EWSB] = {
      ElectricCharge -> 0, 
      Width -> 0}}, 
 
+(* ==================================================================================
+   NEUTRAL CP-EVEN SCALARS (Higgs bosons)
+   ==================================================================================
+   4 CP-even Higgs states after EWSB (mixing of phiH20, phiL0, phiH10, phiR0)
+   - hh[1]: SM-like Higgs (~125 GeV, PDG = 25)
+   - hh[2]: Heavy Higgs (PDG = 35)
+   - hh[3]: Heavier Higgs (PDG = 335)
+   - hh[4]: Heaviest Higgs (PDG = 445)
+   
+   Masses and widths calculated automatically by SPheno.
+   
+   EXTENSION: For 2HDM-like extensions, may have 5 or more CP-even states
+   ================================================================================== *)
+
 {hh,{ 
      Description -> "Higgs", 
      FeynArtsNr -> 1, 
@@ -155,6 +246,17 @@ ParticleDefinitions[EWSB] = {
      PDG -> {25, 35, 335, 445}, 
      ElectricCharge -> 0, 
      Width -> Automatic}}, 
+
+(* ==================================================================================
+   CHARGED SCALARS
+   ==================================================================================
+   4 charged scalar states after EWSB
+   - Hpm[1], Hpm[2]: Goldstone bosons eaten by VWLm and VWRm (massless, PDG = 0)
+   - Hpm[3]: Physical charged Higgs (PDG = -37, negative for H-)
+   - Hpm[4]: Heavy charged Higgs (PDG = -47)
+   
+   EXTENSION: For doubly-charged scalars, define H++ with PDG codes ±48, ±49, etc.
+   ================================================================================== *)
 
 {Hpm,{ 
      Description -> "Charged Higgs", 
@@ -176,6 +278,17 @@ ParticleDefinitions[EWSB] = {
      ElectricCharge -> 0, 
      Width -> 0}}, 
 
+(* ==================================================================================
+   GAUGE BOSONS - Neutral sector
+   ==================================================================================
+   3 neutral gauge bosons after L-R and electroweak symmetry breaking:
+   - VP: Photon (massless, PDG = 22)
+   - VZ: Standard Model Z boson (mass ~91.2 GeV, PDG = 23)
+   - VZR: Heavy Z' boson (mass ~ gBL vR, PDG = 32)
+   
+   EXTENSION: For extra U(1) groups, add VZ2, VZ3 with appropriate PDG codes
+   ================================================================================== *)
+
 {VP,{ 
      Description -> "Photon", 
      FeynArtsNr -> 1, 
@@ -185,6 +298,17 @@ ParticleDefinitions[EWSB] = {
      PDG -> {22}, 
      ElectricCharge -> 0, 
      Width -> 0}}, 
+
+(* ==================================================================================
+   GAUGE BOSONS - Charged sector
+   ==================================================================================
+   - VWLm: SM W± bosons (mass ~80.4 GeV, PDG = -24 for W-)
+   - VWRm: Heavy W'± bosons (mass ~ g2 vR/√2, PDG = 34)
+   
+   Goldstone bosons Hpm[1,2] provide longitudinal components.
+   
+   EXTENSION: For additional SU(2) groups, define VW2Lm, VW2Rm, etc.
+   ================================================================================== *)
 
 {VWLm,{ 
      Description -> "W-Boson", 
