@@ -1,5 +1,7 @@
 # DLRSM - Doublet Left-Right Symmetric Model
 
+Associated to [EPJC 86 441 2026](https://link.springer.com/article/10.1140/epjc/s10052-026-15669-1)
+
 [![DOI](https://zenodo.org/badge/1026586130.svg)](https://doi.org/10.5281/zenodo.20130805)
 
 A SARAH model implementation of the Doublet Left-Right Symmetric Model (DLRSM) with Manifest Left-Right symmetry (MLRS) ($g_L = g_R$).
