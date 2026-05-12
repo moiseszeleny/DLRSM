@@ -1,0 +1,11 @@
+cff-version: 1.0.0
+message: "If you use this software, please cite it as below."
+authors:
+- family-names: "Zeleny-Mora"
+  given-names: "Moises"
+  orcid: "https://orcid.org/0000-0001-5964-3551"
+title: "DLRSM"
+version: 0.1.0
+doi: https://doi.org/10.5281/zenodo.20130806
+date-released: 2026-05-11
+url: "https://github.com/moiseszeleny/DLRSM"
