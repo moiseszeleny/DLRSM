@@ -1,6 +1,41 @@
+(* ==================================================================================
+   DLRSM PARAMETER DEFINITIONS
+   ==================================================================================
+   
+   This file defines all parameters in the DLRSM model for SARAH and SPheno.
+   
+   PARAMETER STRUCTURE:
+   Each parameter is defined with the following attributes:
+   - Description: Human-readable description of the parameter
+   - Dependence: Analytical dependence on other parameters (or None)
+   - DependenceNum: Numerical value or formula for initialization
+   - DependenceSPheno: How SPheno calculates the parameter
+   - Real: True for real parameters, False for complex
+   - LesHouches: Block and index for Les Houches input/output
+   - LaTeX: LaTeX symbol for the parameter
+   - OutputName: Name used in output files
+   
+   PARAMETER CATEGORIES:
+   1. STANDARD MODEL INPUTS: aEWinv, AlphaS, Gf, e, g2, g3, gBL
+   2. SCALAR POTENTIAL: lam1-lam6, rho1-rho2, alp1-alp3, mu12, mu22
+   3. YUKAWA COUPLINGS: Y, Yt, YQ1, YQ2, YL, YR, Mux
+   4. VEVs: k1, k2, vL, vR
+   5. MIXING MATRICES: ZH, ZZ, ZW, UC, UP, Vd, Ud, Vu, Uu, Ve, Ue, ZM
+   6. DERIVED QUANTITIES: ThetaW, PhiW, PMNS
+   
+   EXTENDING PARAMETERS:
+   - To add new coupling: Copy existing parameter definition and modify
+   - To add to input: Set appropriate LesHouches block (e.g., LRINPUT)
+   - For complex parameters: Set Real -> False
+   - For matrices: Set Form -> Symmetric or Form -> Hermitian as appropriate
+   ================================================================================== *)
 
 ParameterDefinitions = { 
 (*Paramerer definitions in the model DLRSM*)
+
+(* ==================================================================================
+   STANDARD MODEL INPUT PARAMETERS
+   ================================================================================== *)
 
 {aEWinv,{ 
      Description -> "inverse weak coupling constant at mZ", 
@@ -13,6 +48,17 @@ ParameterDefinitions = {
      LesHouches -> {SMINPUTS, 1}, 
      LaTeX -> "\\alpha^{-1}", 
      OutputName -> aEWinv}}, 
+
+(* ==================================================================================
+   PORTAL COUPLINGS (α1, α2, α3):
+   - Connect bidoublet Φ with triplets χ_L, χ_R
+   - α1: Tr[Φ†Φ] portal to triplets
+   - α2: χ†ΦΦ†χ interactions
+   - α3: L-R mixing terms
+   - Input via LRINPUT block indices 14, 16, 20
+   
+   EXTENSION: To add singlet portal, define α_S coupling connecting to new scalar S
+   ================================================================================== *)
 
 {alp1,{ 
      Dependence -> None, 
@@ -123,6 +169,20 @@ ParameterDefinitions = {
      LaTeX -> "g_R", 
      OutputName -> gR}}, *)
 
+(* ==================================================================================
+   SCALAR POTENTIAL PARAMETERS (λ, ρ, α couplings)
+   ==================================================================================
+   
+   BIDOUBLET COUPLINGS (λ1-λ6):
+   - Control Φ self-interactions and mixing
+   - λ1, λ2: Standard quartic terms affecting Higgs mass
+   - λ3, λ4: P and CP violating couplings
+   - λ5, λ6: Additional quartic interactions
+   - Input via LRINPUT block indices 1-7
+   
+   EXTENSION: To add new bidoublet coupling λ7, copy structure and use LRINPUT index 21+
+   ================================================================================== *)
+
 {lam1,{ 
      Description -> "SM Higgs Selfcouplings", 
      Dependence -> None, 
@@ -184,6 +244,16 @@ ParameterDefinitions = {
      LaTeX -> "\\lambda_6", 
      OutputName -> LAM6}}, 
 
+(* ==================================================================================
+   MASS PARAMETERS (μ²):
+   - mu12: Bidoublet mass parameter (typically μ₁² < 0 for EWSB)
+   - mu22: Triplet mass parameter (controls vR scale)
+   - Solved from tadpole equations: ParametersToSolveTadpoles = {mu12, mu22}
+   - Input via LRINPUT block indices 100, 98
+   
+   EXTENSION: For new scalar S, add mu_S2 parameter with appropriate LesHouches index
+   ================================================================================== *)
+
 {mu12,{ 
      Description -> "SM Mu Parameter", 
      Dependence -> None, 
@@ -224,6 +294,16 @@ ParameterDefinitions = {
      LesHouches -> UVMIX, 
      LaTeX -> "U^V", 
      OutputName -> UV}}, 
+
+(* ==================================================================================
+   TRIPLET COUPLINGS (ρ1, ρ2):
+   - Control χ_L and χ_R self-interactions
+   - ρ1: Diagonal terms (χ†χ)²
+   - ρ2: Mixed L-R interaction χ_L†χ_L χ_R†χ_R
+   - Input via LRINPUT block indices 8-9
+   
+   EXTENSION: For doubly-charged scalar coupling, add ρ3 with LRINPUT index 22+
+   ================================================================================== *)
 
 {rho1,{ 
      Dependence -> None, 
@@ -330,6 +410,26 @@ ParameterDefinitions = {
      LaTeX -> "v", 
      OutputName -> v}}, 
 
+(* ==================================================================================
+   VACUUM EXPECTATION VALUES (VEVs)
+   ==================================================================================
+   
+   - k1: Bidoublet VEV <H0> (electroweak scale, ~246 GeV when k2=vL=0)
+   - k2: Bidoublet VEV <H'0> (typically zero or small)
+   - vL: Left triplet VEV <χ_L0> (zero or ~eV scale for Type-II seesaw)
+   - vR: Right triplet VEV <χ_R0> (LR symmetry breaking scale, TeV or higher)
+   
+   Hierarchy: vR >> k1 >> vL (or vL = 0)
+   
+   The total SM VEV v is related to k1, k2, vL by:
+   v² ≈ k1² + k2² + 2vL² ≈ (246 GeV)²
+   
+   EXTENSION NOTES:
+   - For multiple bidoublets: Add k3, k4, etc.
+   - For gauge singlet: Add v_S with appropriate LesHouches block
+   - VEVs can be input directly or derived from other parameters
+   ================================================================================== *)
+
 {k1,{ 
      Description -> "Down-VEV", 
      Dependence -> None, 
@@ -404,6 +504,33 @@ ParameterDefinitions = {
      LesHouches -> UULMIX, 
      LaTeX -> "U^u_L", 
      OutputName -> ZUL}}, 
+
+(* ==================================================================================
+   YUKAWA COUPLING MATRICES
+   ==================================================================================
+   
+   LEPTON SECTOR:
+   - Y: Φ L̄_L L_R coupling (charged lepton masses)
+   - Yt: Φ† L̄_L L_R coupling (additional lepton term)
+   - YL: χ_L-lepton-sterile coupling (Type-I seesaw, left)
+   - YR: χ_R-lepton-sterile coupling (Type-I seesaw, right, dominant for ν_R mass)
+   
+   QUARK SECTOR:
+   - YQ1: Q̄_L Φ Q_R coupling (up-type quark masses)
+   - YQ2: Q̄_L Φ† Q_R coupling (down-type quark masses)
+   
+   STERILE SECTOR:
+   - Mux: Majorana mass matrix for sterile fermions s_1 (3×3 symmetric matrix)
+   
+   All Yukawa matrices are 3×3 (generation space) and can be complex.
+   Form -> Symmetric means the matrix is symmetric in generation space.
+   
+   EXTENSION NOTES:
+   - To add Dirac neutrino Yukawas: Define Y_nu with LesHouches -> YNU
+   - To add fourth generation: Extend matrices to 4×4
+   - To add vector-like fermion couplings: Define new Yukawa matrices
+   - For flavor physics: Specify detailed off-diagonal structures
+   ================================================================================== *)
 
 {Mux,{ 
      Description -> "Si-Sj mixing matrix", 
@@ -508,6 +635,37 @@ ParameterDefinitions = {
      LesHouches -> YQ2, 
      LaTeX -> "Y_{Q2}", 
      OutputName -> YQ2}}, 
+
+(* ==================================================================================
+   MIXING MATRICES
+   ==================================================================================
+   
+   SCALAR MIXING:
+   - ZH: Neutral CP-even scalar mixing matrix (4×4: phiH20, phiL0, phiH10, phiR0 → hh)
+   - UP: Pseudoscalar mixing matrix (4×4: sigmaH20, sigmaL0, sigmaH10, sigmaR0 → Ah)
+   - UC: Charged scalar mixing matrix (4×4: Hm, χ̄_L+, H̄+, χ̄_R+ → Hpm)
+   
+   GAUGE MIXING:
+   - ZZ: Neutral gauge boson mixing (3×3: VWL³, VWR³, VB → VP, VZ, VZR)
+   - ZW: Charged gauge boson mixing (4×4: VWL¹'², VWR¹'² → VWLm, VWRm)
+   - ThetaW: Weinberg angle (mixing angle in neutral sector)
+   - PhiW: W boson mixing angle (L-R mixing)
+   
+   FERMION MIXING:
+   - Vd, Ud: Left/Right down quark mixing matrices (related to CKM)
+   - Vu, Uu: Left/Right up quark mixing matrices (related to CKM)
+   - Ve, Ue: Left/Right charged lepton mixing matrices
+   - ZM: Neutrino mixing matrix (9×9: νL, ν̄R, S1 → Fv, includes PMNS and heavy states)
+   - PMNS: Pontecorvo-Maki-Nakagawa-Sakata matrix (leptonic mixing, from ZM)
+   
+   Mixing matrices are calculated by SARAH from mass matrices.
+   Real -> True means orthogonal matrix, Real -> False means unitary matrix.
+   
+   EXTENSION NOTES:
+   - For extra scalars: Extend ZH, UP, UC to larger dimensions
+   - For extra gauge bosons: Extend ZZ, ZW accordingly
+   - For extra fermion generations/states: Extend fermion mixing matrices
+   ================================================================================== *)
 
 {ZH,{ 
      Description -> "Scalar-Mixing-Matrix", 
